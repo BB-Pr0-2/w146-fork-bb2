@@ -1,0 +1,17 @@
+name: Reusable Branch Version
+on:
+  workflow_call:
+    outputs:
+      resolved:
+        description: "Which ref"
+        value: ${{ jobs.check.outputs.ref }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.id.outputs.ref }}
+    steps:
+      - id: id
+        run: |
+          echo "REUSABLE WORKFLOW: BRANCH VERSION"
+          echo "ref=BRANCH" >> $GITHUB_OUTPUT
