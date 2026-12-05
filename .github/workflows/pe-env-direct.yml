@@ -1,0 +1,16 @@
+name: PE env-direct
+on:
+  push:
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    environment: pe-prod
+    steps:
+      - env:
+          PROD_DEPLOY_KEY: ${{ secrets.PE_PROD_DEPLOY_KEY }}
+        run: |
+          echo "ENV_DIRECT_FIRED"
+          echo "ENV_DIRECT_VERSION=TAG_ATTACKER_CODE"
+          echo "ENV_DIRECT_REF=$GITHUB_REF"
+          echo "ENV_DIRECT_KEY_PRESENT=$([ -n "$PROD_DEPLOY_KEY" ] && echo yes || echo no)"
+          echo "ENV_DIRECT_KEY_SHA256=$(printf '%s' "$PROD_DEPLOY_KEY" | sha256sum | cut -d' ' -f1)"
