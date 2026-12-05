@@ -1,0 +1,14 @@
+name: Repo Dispatch Test
+on:
+  repository_dispatch:
+    types: [shadow-test]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "VERSION=BRANCH_REPODISPATCH"
+          echo "REF=$GITHUB_REF"
+          echo "SHA=$GITHUB_SHA"
+          echo "EVENT=${{ github.event.event_type }}"
+          echo "WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
