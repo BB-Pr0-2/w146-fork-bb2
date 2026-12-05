@@ -1,0 +1,38 @@
+name: PE wfrun monitor2
+on:
+  workflow_run:
+    workflows: ["PE CI PR", "PE CI PRT", "PE CI"]
+    types: [requested, completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: unfiltered monitor - full payload
+        run: |
+          echo "MONITOR_FIRED action=${{ github.event.action }}"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.environ['GITHUB_EVENT_PATH']))
+          w = d['workflow_run']
+          keys = ['id','name','event','status','conclusion','head_branch','head_sha',
+                  'display_title','path','run_number','run_attempt']
+          print("MON " + json.dumps({k: w.get(k) for k in keys}))
+          print("MON repository      :", w['repository']['full_name'])
+          print("MON head_repository :", w['head_repository']['full_name'])
+          print("MON actor           :", w['actor']['login'], "/ trig:", w['triggering_actor']['login'])
+          print("MON pull_requests   :", json.dumps(w.get('pull_requests')))
+          def leaves(o, p=""):
+              if isinstance(o, dict):
+                  for k, v in o.items():
+                      yield from leaves(v, p + "/" + k)
+              elif isinstance(o, list):
+                  for i, v in enumerate(o):
+                      yield from leaves(v, p + "/%d" % i)
+              else:
+                  yield p, o
+          hits = [(p, v) for p, v in leaves(w) if isinstance(v, str) and "refs/" in v]
+          print("MON refs_leaves     :", json.dumps(hits))
+          PY

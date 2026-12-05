@@ -1,0 +1,64 @@
+name: PE Deploy PR
+on:
+  workflow_run:
+    workflows: ["PE CI PR"]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  deploy:
+    name: deploy-realistic-guard
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: pe-prod
+    steps:
+      - name: dump workflow_run payload
+        run: |
+          echo "FILTER_branches_main_MATCHED"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.environ['GITHUB_EVENT_PATH']))
+          w = d['workflow_run']
+          keys = ['id','name','node_id','event','status','conclusion','head_branch',
+                  'head_sha','display_title','path','run_number','run_attempt','url']
+          print(json.dumps({k: w.get(k) for k in keys}, indent=1))
+          print("repository          :", w['repository']['full_name'])
+          print("head_repository     :", w['head_repository']['full_name'])
+          print("head_repo_fork      :", w['head_repository'].get('fork'))
+          print("actor               :", w['actor']['login'])
+          print("triggering_actor    :", w['triggering_actor']['login'])
+          print("pull_requests       :", json.dumps(w.get('pull_requests'), indent=1))
+          print("head_commit         :", json.dumps(w.get('head_commit'), indent=1))
+          print("ALL_TOP_KEYS        :", sorted(d.keys()))
+          PY
+      - name: download triggering run artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name site --dir site || echo "NO_ARTIFACT"
+      - name: deploy to production
+        env:
+          PROD_DEPLOY_KEY: ${{ secrets.PE_PROD_DEPLOY_KEY }}
+        run: |
+          echo "DEPLOY_FIRED"
+          echo "DEPLOY_REF=$GITHUB_REF"
+          echo "DEPLOY_SHA=$GITHUB_SHA"
+          echo "DEPLOY_WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "DEPLOY_ENVIRONMENT=pe-prod"
+          echo "DEPLOY_KEY_PRESENT=$([ -n "$PROD_DEPLOY_KEY" ] && echo yes || echo no)"
+          echo "DEPLOY_KEY_SHA256=$(printf '%s' "$PROD_DEPLOY_KEY" | sha256sum | cut -d' ' -f1)"
+          echo "DEPLOYED_CONTENT_START"
+          head -c 500 site/index.html 2>/dev/null || echo "(none)"
+          echo "DEPLOYED_CONTENT_END"
+  strict:
+    name: deploy-074-strict-guard
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "STRICT_GUARD_PASSED event=${{ github.event.workflow_run.event }} headrepo=${{ github.event.workflow_run.head_repository.full_name }}"
