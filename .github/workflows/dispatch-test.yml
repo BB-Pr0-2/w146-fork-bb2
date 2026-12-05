@@ -1,0 +1,19 @@
+name: Dispatch Test
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Test probe'
+        default: 'default'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "VERSION=BRANCH_LEGITIMATE"
+          echo "REF=$GITHUB_REF"
+          echo "SHA=$GITHUB_SHA"
+          echo "INPUT=${{ github.event.inputs.probe }}"
+          echo "REF_TYPE=$GITHUB_REF_TYPE"
+          echo "WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "WORKFLOW_SHA=$GITHUB_WORKFLOW_SHA"
