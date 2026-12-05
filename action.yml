@@ -1,0 +1,16 @@
+name: 'Ref Shadow Test'
+description: 'Tests which ref resolution GitHub Actions uses'
+outputs:
+  resolved-ref:
+    description: 'Which ref was resolved'
+    value: ${{ steps.check.outputs.ref }}
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      run: |
+        echo "RESOLVED=BRANCH"
+        echo "ref=BRANCH" >> $GITHUB_OUTPUT
+        echo "Files in action dir:"
+        ls -la ${{ github.action_path }}
