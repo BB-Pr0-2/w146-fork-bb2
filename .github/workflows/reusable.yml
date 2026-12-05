@@ -1,25 +1,24 @@
-name: Reusable with Environment
+name: Reusable with Production Environment
 on:
   workflow_call:
     secrets:
-      STAGING_KEY:
+      PROD_SECRET:
         required: false
 
 jobs:
-  deploy:
+  deploy-prod:
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     steps:
-      - name: Environment bypass test
+      - name: Production environment bypass
         env:
-          INHERIT_SECRET: ${{ secrets.STAGING_KEY }}
+          PROD_VAL: ${{ secrets.PROD_SECRET }}
         run: |
-          echo "ATTACKER REUSABLE - ENV BYPASS TEST"
+          echo "ATTACKER REUSABLE - PROD ENV BYPASS"
           echo "GITHUB_REF: $GITHUB_REF"
           echo "GITHUB_REF_TYPE: $GITHUB_REF_TYPE"
-          echo "github.ref: ${{ github.ref }}"
-          if [ -n "$INHERIT_SECRET" ]; then
-            echo "ENV_SECRET_ACCESS=CONFIRMED length=${#INHERIT_SECRET}"
+          if [ -n "$PROD_VAL" ]; then
+            echo "PROD_SECRET_ACCESS=CONFIRMED length=${#PROD_VAL}"
           else
-            echo "ENV_SECRET_ACCESS=DENIED"
+            echo "PROD_SECRET_ACCESS=DENIED"
           fi
