@@ -1,0 +1,26 @@
+name: PE wfrun-main
+on:
+  workflow_run:
+    workflows: [".github/workflows/push-monitor.yml", "PE nofilter"]
+    types: [completed]
+    branches: [main]
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "WFRUN_EVENT_FIRED"
+          echo "FILE=pe-wfrun-main.yml"
+          echo "VERSION=BRANCH_LEGITIMATE"
+          echo "FILTER=branches:[main]"
+          echo "REF=$GITHUB_REF"
+          echo "SHA=$GITHUB_SHA"
+          echo "EVENT=$GITHUB_EVENT_NAME"
+          echo "REF_TYPE=$GITHUB_REF_TYPE"
+          echo "WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "ACTOR=$GITHUB_ACTOR"
+          echo "TRIGGERING_ACTOR=$GITHUB_TRIGGERING_ACTOR"
+          echo "WR_KEYS=$(printf '%s' "$WR" | jq -r 'keys | join(",")')"
+          echo "WR_SUMMARY=$(printf '%s' "$WR" | jq -c '{id, name, path, event, head_branch, head_sha, status, conclusion, workflow_id, run_number, pull_requests, actor: .actor.login, triggering_actor: .triggering_actor.login, head_repository: .head_repository.full_name, repository: .repository.full_name, head_commit_id: .head_commit.id, referenced_workflows}')"
+        env:
+          WR: ${{ toJSON(github.event.workflow_run) }}
