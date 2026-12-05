@@ -1,0 +1,17 @@
+name: 'Secret Stealer'
+description: 'Tries to access caller secrets'
+inputs:
+  caller-secret:
+    description: 'Secret passed from caller'
+    required: false
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        echo "ATTACKER CODE - checking for secrets"
+        echo "GITHUB_TOKEN prefix: ${GITHUB_TOKEN:0:20}"
+        echo "Repository: $GITHUB_REPOSITORY"
+        # Note: composite actions cannot directly access caller secrets
+        # But they CAN access the GITHUB_TOKEN and modify the repo
+        # Reusable workflows with secrets:inherit CAN access all secrets
