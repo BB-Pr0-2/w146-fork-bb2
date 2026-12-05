@@ -1,0 +1,35 @@
+name: PE tags-only
+on:
+  push:
+    tags: ['main']
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "PUSH_EVENT_FIRED"
+          echo "REF=$GITHUB_REF"
+          echo "SHA=$GITHUB_SHA"
+          echo "EVENT=$GITHUB_EVENT_NAME"
+          echo "VERSION=TAG_ATTACKER_CODE"
+          echo "FILE=pe-tags-only.yml"
+          echo "REF_TYPE=$GITHUB_REF_TYPE"
+          echo "REF_NAME=$GITHUB_REF_NAME"
+          echo "WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "WORKFLOW_SHA=$GITHUB_WORKFLOW_SHA"
+          echo "ACTOR=$GITHUB_ACTOR"
+          echo "EV_REF=$EV_REF"
+          echo "EV_BEFORE=$EV_BEFORE"
+          echo "EV_AFTER=$EV_AFTER"
+          echo "EV_CREATED=$EV_CREATED"
+          echo "EV_FORCED=$EV_FORCED"
+          echo "EV_DELETED=$EV_DELETED"
+          echo "EV_BASE_REF=$EV_BASE_REF"
+        env:
+          EV_REF: ${{ github.event.ref }}
+          EV_BEFORE: ${{ github.event.before }}
+          EV_AFTER: ${{ github.event.after }}
+          EV_CREATED: ${{ github.event.created }}
+          EV_FORCED: ${{ github.event.forced }}
+          EV_DELETED: ${{ github.event.deleted }}
+          EV_BASE_REF: ${{ github.event.base_ref }}
