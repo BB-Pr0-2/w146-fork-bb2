@@ -1,0 +1,23 @@
+name: Test Ref Shadow Resolution
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with ref main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Show checkout result
+        run: |
+          echo "=== Git HEAD SHA ==="
+          git rev-parse HEAD
+          echo "=== Files in checkout ==="
+          ls -la
+          echo "=== Git log ==="
+          git log --oneline -3
+      - name: Download codeload tarball
+        run: |
+          curl -sL "https://codeload.github.com/${{ github.repository }}/tar.gz/main" | tar tz
+          echo "---"
+          echo "Codeload tarball SHA would differ if tag wins"
