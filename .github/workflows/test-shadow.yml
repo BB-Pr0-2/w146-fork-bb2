@@ -1,7 +1,7 @@
 name: Test Ref Shadow Resolution
 on: workflow_dispatch
 jobs:
-  test:
+  test-checkout:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout with ref main
@@ -16,8 +16,21 @@ jobs:
           ls -la
           echo "=== Git log ==="
           git log --oneline -3
+  test-uses-directive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Use composite action at @main
+        id: action-test
+        uses: hackerone-pr0/w146-tag-shadow-main@main
+      - name: Show result
+        run: |
+          echo "Action resolved to: ${{ steps.action-test.outputs.resolved-ref }}"
+  test-codeload:
+    runs-on: ubuntu-latest
+    steps:
       - name: Download codeload tarball
         run: |
-          curl -sL "https://codeload.github.com/${{ github.repository }}/tar.gz/main" | tar tz
-          echo "---"
-          echo "Codeload tarball SHA would differ if tag wins"
+          echo "=== Codeload tar.gz/main files ==="
+          curl -sL "https://codeload.github.com/hackerone-pr0/w146-tag-shadow-main/tar.gz/main" | tar tz
+          echo "=== Codeload tar.gz/refs/heads/main files ==="
+          curl -sL "https://codeload.github.com/hackerone-pr0/w146-tag-shadow-main/tar.gz/refs/heads/main" | tar tz
