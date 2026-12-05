@@ -1,0 +1,47 @@
+name: PE Deploy
+on:
+  workflow_run:
+    workflows: ["PE CI"]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: pe-prod
+    steps:
+      - name: fetch the build that just passed CI on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name site --dir site
+      - name: deploy to production
+        env:
+          PROD_DEPLOY_KEY: ${{ secrets.PE_PROD_DEPLOY_KEY }}
+          WR_ID: ${{ github.event.workflow_run.id }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_ACTOR: ${{ github.event.workflow_run.actor.login }}
+        run: |
+          echo "DEPLOY_FIRED"
+          echo "DEPLOY_VERSION=BRANCH_LEGITIMATE"
+          echo "DEPLOY_REF=$GITHUB_REF"
+          echo "DEPLOY_SHA=$GITHUB_SHA"
+          echo "DEPLOY_WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "DEPLOY_ENVIRONMENT=pe-prod"
+          echo "DEPLOY_TRIGGER_RUN=$WR_ID"
+          echo "DEPLOY_TRIGGER_EVENT=$WR_EVENT"
+          echo "DEPLOY_TRIGGER_HEAD_BRANCH=$WR_HEAD_BRANCH"
+          echo "DEPLOY_TRIGGER_HEAD_SHA=$WR_HEAD_SHA"
+          echo "DEPLOY_TRIGGER_ACTOR=$WR_ACTOR"
+          echo "DEPLOY_KEY_PRESENT=$([ -n "$PROD_DEPLOY_KEY" ] && echo yes || echo no)"
+          echo "DEPLOY_KEY_SHA256=$(printf '%s' "$PROD_DEPLOY_KEY" | sha256sum | cut -d' ' -f1)"
+          echo "DEPLOYED_CONTENT=$(head -c 300 site/index.html | tr -d '\r\n')"
